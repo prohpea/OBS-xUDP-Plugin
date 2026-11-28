@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 
 Write-Host "========================================================" -ForegroundColor Cyan
 Write-Host "   CAI DAT VELONET OBS PLUGIN v2.1 (144 FPS & PURPLE)  " -ForegroundColor Yellow
@@ -30,11 +30,17 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $srcPlugin = Join-Path $scriptDir "obs-plugins\64bit\obs-color-correction.dll"
 $dstPlugin = Join-Path $obsDir "obs-plugins\64bit\obs-color-correction.dll"
 $srcTurbo = Join-Path $scriptDir "bin\64bit\turbojpeg.dll"
+if (-not (Test-Path $srcTurbo)) {
+    $srcTurbo = Join-Path $scriptDir "obs-plugins\64bit\turbojpeg.dll"
+}
 $dstTurbo = Join-Path $obsDir "bin\64bit\turbojpeg.dll"
 
 try {
-    if (-not (Test-Path $srcPlugin) -or -not (Test-Path $srcTurbo)) {
-        throw "Thieu file DLL nguon trong goi plugin."
+    if (-not (Test-Path $srcPlugin)) {
+        throw "Thieu file DLL nguon: $srcPlugin"
+    }
+    if (-not (Test-Path $srcTurbo)) {
+        throw "Thieu file DLL nguon: $srcTurbo"
     }
     if (Test-Path $dstPlugin) {
         Copy-Item $dstPlugin "$dstPlugin.bak" -Force
