@@ -1,0 +1,68 @@
+================================================================================
+          BANG MA HSV CHUAN DONG BO OBS COLOR CORRECTION PLUGIN (xUDP v2.1)
+================================================================================
+
+He quy chieu su dung trong OpenCV (CVM-Ultimate):
+  - Hue (H):        0 -> 180   (Gia tri goc thuc te = H * 2)
+  - Saturation (S): 0 -> 255   (Phan tram thuc te = S / 255 * 100%)
+  - Value (V):      0 -> 255   (Phan tram thuc te = V / 255 * 100%)
+
+--------------------------------------------------------------------------------
+1. MAU TIM (PURPLE) — CHUAN DONG BO v2.1 CHO CVM-ULTIMATE (KHUYEN DUNG)
+--------------------------------------------------------------------------------
+Sau khi bat bo loc xUDP v2.1 tren OBS (Enhance Purple Tones + Reduce Background
+Colors + Outline Thickening), vien dich duoc day S >= 190, V >= 115 va nen duoc
+dim S < 90. Do do CVM-Ultimate su dung dung dai sau (da dong bo san trong preset
+"purple" va custom HSV cua CVM-Ultimate):
+
+[He OpenCV (H: 0-180, S: 0-255, V: 0-255)]
+  - Lower Bound:  Scalar(120, 95, 90)
+  - Upper Bound:  Scalar(160, 255, 255)
+
+[He tieu chuan quoc te (H: 0-360 deg, S: 0-100%, V: 0-100%)]
+  - H (Hue):         240 deg ->  320 deg
+  - S (Saturation):  37.3%   ->  100.0%
+  - V (Value):       35.3%   ->  100.0%
+
+[Code OpenCV Python — khop src/utils/detection.py (XUDP_HSV_PRESETS)]
+  lower_purple = np.array([120, 95, 90], dtype=np.uint8)
+  upper_purple = np.array([160, 255, 255], dtype=np.uint8)
+  mask_purple = cv2.inRange(hsv, lower_purple, upper_purple)
+
+  * Luu y: Khong dung lai dai cu (130, 60, 60) -> (150, 255, 255) cua ban tho
+    truoc v2.1 vi S_min=60 < 90 se bat nham nen da lam mo va cat mat vien tim.
+
+--------------------------------------------------------------------------------
+2. MAU VANG (YELLOW)
+--------------------------------------------------------------------------------
+[He OpenCV (H: 0-180, S: 0-255, V: 0-255)]
+  - Lower Bound:  Scalar(20, 100, 100)
+  - Upper Bound:  Scalar(30, 255, 255)
+
+[He tieu chuan quoc te (H: 0-360 deg, S: 0-100%, V: 0-100%)]
+  - H (Hue):         40 deg  ->  60 deg
+  - S (Saturation):  39.2%   ->  100.0%
+  - V (Value):       39.2%   ->  100.0%
+
+[Code OpenCV Python]
+  lower_yellow = np.array([20, 100, 100], dtype=np.uint8)
+  upper_yellow = np.array([30, 255, 255], dtype=np.uint8)
+  mask_yellow = cv2.inRange(hsv, lower_yellow, upper_yellow)
+
+--------------------------------------------------------------------------------
+3. MAU DO (RED — 2 DAI KET HOP BITWISE OR)
+--------------------------------------------------------------------------------
+* Dai 1 (Do thap - Lower Range):
+  - Lower: Scalar(0, 100, 20)   | Upper: Scalar(10, 255, 255)
+  - H: 0 deg -> 20 deg | S: 39.2% -> 100.0% | V: 7.8% -> 100.0%
+
+* Dai 2 (Do cao - Upper Range):
+  - Lower: Scalar(160, 100, 20) | Upper: Scalar(180, 255, 255)
+  - H: 320 deg -> 360 deg | S: 39.2% -> 100.0% | V: 7.8% -> 100.0%
+
+[Code OpenCV Python]
+  mask_r1 = cv2.inRange(hsv, np.array([0, 100, 20], dtype=np.uint8), np.array([10, 255, 255], dtype=np.uint8))
+  mask_r2 = cv2.inRange(hsv, np.array([160, 100, 20], dtype=np.uint8), np.array([180, 255, 255], dtype=np.uint8))
+  mask_red = cv2.bitwise_or(mask_r1, mask_r2)
+
+================================================================================

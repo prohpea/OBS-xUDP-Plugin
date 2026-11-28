@@ -1,0 +1,70 @@
+========================================================================
+   VELONET COLOR CORRECTION & UDP STREAMING PLUGIN v2.1 (FINAL)
+   [PHIEN BAN TOI UU HOA 144 FPS - DO TRE THAP & DONG BO CVM-ULTIMATE]
+========================================================================
+
+1. THONG SO HOP DONG PC1 (OBS) <-> PC2 (CVM-ULTIMATE):
+------------------------------------------------------
+ - Target FPS:        144 FPS (frame budget 6.94 ms)
+ - Output Resolution: 320x320 (ti le 1:1)
+ - UDP Port chuan:    5000 (thong nhat giua OBS, receiver test & CVM-Ultimate)
+ - Reassembly Timeout: 5.0 ms (huy frame thieu manh ngay, ZERO lag tich luy)
+ - HSV Purple chuan (da dong bo san trong CVM-Ultimate):
+     * H: [120, 160] | S: [95, 255] | V: [90, 255]
+     * Vien dich o tam xa 50m+ giu duoc S >= 95, V >= 90; nen da dim S < 90 (p95 ~30-47).
+     * Xem chi tiet 3 mau (Purple / Yellow / Red) tai file HSV_Color_Ranges.txt.
+
+2. CAI DAT TREN MAY 1 (PC1 - MAY CHOI GAME & OBS STUDIO):
+---------------------------------------------------------
+ - Cach 1 (Khuyen dung): Chuot phai vao "install.bat" -> "Run as administrator".
+ - Cach 2: Mo PowerShell voi quyen Administrator va chay:
+     powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+ - Cach 3 (Thu cong): Tat OBS, chep thu muc "obs-plugins" va "bin" vao:
+     C:\Program Files\obs-studio\
+
+3. CAI DAT KHUYEN DUNG TRONG OBS STUDIO (PC1 - 144 FPS):
+--------------------------------------------------------
+ * File -> Settings -> Video:
+   - FPS Type:  "Integer FPS Values"
+   - FPS Value: 144
+
+ * Them bo loc len nguon Game Capture:
+   - Chuot phai vao nguon Game Capture -> Filters -> Effect Filters (+)
+   - Chon dung bo loc Color Correction cua plugin (bo loc co muc "Target IP",
+     "Target Port", "Max Network FPS" — KHONG phai Color Correction mac dinh).
+   - Thiet lap thong so:
+       Output Resolution:        320x320 (1:1)
+       Max Network FPS:          144
+       JPEG Quality:             80 - 85 (khuyen nghi 80: ~7-8KB/frame, ~9 Mbps)
+       Target IP:                IP LAN cua PC2 (kiem tra bang lenh "ipconfig" tren PC2)
+       Target Port:              5000
+       Color Enhancement:        BAT
+       Enhance Purple Tones:     BAT (Chi chon Purple)
+       Enhancement Strength:     1.50 - 2.00
+       Reduce Background Colors: BAT
+       Contrast Crush:           0.80 - 1.00
+       Outline Thickening:       BAT
+
+4. KIEM TRA & CHAY TREN MAY 2 (PC2 - CVM-ULTIMATE):
+---------------------------------------------------
+ * Firewall tren PC2:
+   - Cho phep UDP Inbound port 5000 tren Windows Defender Firewall (mang Private/LAN).
+
+ * Cau hinh tren CVM-Ultimate (PC2):
+   - Capture Mode: UDP | UDP Port: 5000 | Target FPS: 144
+   - Color: Purple (hoac Custom 120-160 / 95-255 / 90-255 — da dong bo san)
+   - CVM-Ultimate tu nap turbojpeg.dll co san trong thu muc app (khong can cai OBS tren PC2).
+
+ * Cong cu test luong doc lap (CHI DUNG DE KIEM TRA LUONG):
+   - LUU Y QUAN TRONG: Phai DONG "run_receiver.bat" truoc khi bam Connect trong
+     CVM-Ultimate, vi ca hai cung nghe tren cong UDP 5000.
+   - Chay 1-click: Nhap dup chuot vao "run_receiver.bat".
+   - Hoac chay CLI:
+       python receiver_ultra_fast.py --port 5000 --timeout 0.005
+       (Tuy chon: --headless, --no-hud, --decoder auto|turbojpeg|opencv, --rcvbuf 8)
+   - Phim tat khi dang mo cua so xem:
+       'q' hoac ESC (hoac nut X): Thoat sach
+       'h': Bat/tat HUD overlay thong so (FPS, Latency, Drops, Bitrate)
+       's': Chup anh frame goc (khong dinh HUD)
+       'r': Reset toan bo bo dem FPS, Bitrate va Drops
+========================================================================
