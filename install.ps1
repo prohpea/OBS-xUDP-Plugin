@@ -42,6 +42,8 @@ try {
     if (-not (Test-Path $srcTurbo)) {
         throw "Thieu file DLL nguon: $srcTurbo"
     }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstPlugin) | Out-Null
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dstTurbo) | Out-Null
     if (Test-Path $dstPlugin) {
         Copy-Item $dstPlugin "$dstPlugin.bak" -Force
     }
